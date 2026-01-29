@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КоКоин: Руководство для Валидаторов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        section {
+            background: white;
+            margin: 30px 0;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #FFD700;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.4em;
+            margin: 20px 0 15px 0;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        ul, ol {
+            margin: 15px 0 15px 30px;
+            color: #333;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .step-box {
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .step-box strong {
+            color: #667eea;
+        }
+
+        .tip-box {
+            background: #fffacd;
+            border-left: 4px solid #FFD700;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .tip-box strong {
+            color: #FF8C00;
+        }
+
+        .warning-box {
+            background: #ffe6e6;
+            border-left: 4px solid #ff6b6b;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box strong {
+            color: #c92a2a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin: 5px 5px 5px 0;
+        }
+
+        .badge.gold {
+            background: #FFD700;
+            color: #333;
+        }
+
+        .badge.silver {
+            background: #C0C0C0;
+            color: #333;
+        }
+
+        .badge.bronze {
+            background: #CD7F32;
+            color: white;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .comparison-item {
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .comparison-item.bad {
+            border-left-color: #dc3545;
+        }
+
+        .comparison-item h4 {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .comparison-item.good {
+            background: #d4edda;
+        }
+
+        .comparison-item.bad {
+            background: #f8d7da;
+        }
+
+        .requirement-list {
+            list-style: none;
+        }
+
+        .requirement-list li:before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .requirement-list.negative li:before {
+            content: "✗ ";
+            color: #dc3545;
+        }
+
+        .faq {
+            margin: 30px 0;
+        }
+
+        .faq-item {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+
+        .faq-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .contact-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .contact-section h2 {
+            border-bottom-color: white;
+            color: white;
+        }
+
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .contact-item {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .contact-item strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🪙 КоКоин</h1>
+    <p>Полное Руководство для Валидаторов (Babushka Nodes)</p>
+    <p style="margin-top: 15px; font-size: 1em;">Начните зарабатывать, осуждая молодежь и другие явления!</p>
+</div>
+
+<div class="container">
+
+    <!-- ВВЕДЕНИЕ -->
+    <section>
+        <h2>📖 Добро Пожаловать в КоКоин!</h2>
+        
+        <p>Поздравляем! Вы решили присоединиться к самой экологичной и социально ответственной криптовалютной сети в мире.</p>
+
+        <p>КоКоин — это революционная система, которая вознаграждает вас за то, что вы уже делаете: осуждение действий молодежи, критический анализ современных тенденций, и поддержание традиционных ценностей.</p>
+
+        <div class="step-box">
+            <strong>🎯 Ваша задача:</strong> Стать Babushka Node и валидировать транзакции через систему консенсуса Condemnation As A Proof (CAP).
+        </div>
+    </section>
+
+    <!-- НАЧАЛО -->
+    <section>
+        <h2>🚀 Как Начать (Квик-Старт)</h2>
+
+        <h3>Шаг 1: Проверьте Квалификацию</h3>
+        <ul class="requirement-list">
+            <li>Возраст 55+ (идеально 65+)</li>
+            <li>Опыт критического анализа: 30+ лет</li>
+            <li>Доступ к скамейке в жилой зоне</li>
+            <li>Мобильный телефон или планшет (для приложения)</li>
+            <li>Интернет или мобильная сеть</li>
+        </ul>
+
+        <h3>Шаг 2: Установите БабушкаМинер</h3>
+        <ol>
+            <li>Скачайте приложение "БабушкаМинер v1.0" из App Store или Google Play</li>
+            <li>Создайте аккаунт с вашим именем и номером социального страхования</li>
+            <li>Пройдите верификацию (звонок на подтверждение)</li>
+            <li>Укажите ваше любимое место осуждения (скамейка, двор, подъезд)</li>
+        </ol>
+
+        <h3>Шаг 3: Начните Осуждать</h3>
+        <p>Откройте приложение и нажмите кнопку "Начать осуждение". Приложение будет отслеживать:</p>
+        <ul>
+            <li>Время, которое вы тратите</li>
+            <li>Интенсивность вашей критики (через анализ голоса)</li>
+            <li>Количество слушателей рядом</li>
+            <li>Качество аргументов</li>
+        </ul>
+
+        <div class="tip-box">
+            <strong>💡 Совет:</strong> Поначалу может быть сложно понять систему, но через неделю вы будете валидировать как профессионал!
+        </div>
+    </section>
+
+    <!-- СИСТЕМА УРОВНЕЙ -->
+    <section>
+        <h2>🏆 Система Уровней и Прогрессии</h2>
+
+        <table>
+            <tr>
+                <th>Уровень</th>
+                <th>Диапазон KOKO</th>
+                <th>Вознаграждение</th>
+                <th>Преимущества</th>
+            </tr>
+            <tr>
+                <td><span class="badge bronze">🥉 Пенсионер Классический</span></td>
+                <td>0–100</td>
+                <td>0.01 KOKO</td>
+                <td>Базовый статус в сети</td>
+            </tr>
+            <tr>
+                <td><span class="badge silver">🥈 Наставник Справедливости</span></td>
+                <td>100–500</td>
+                <td>0.02 KOKO</td>
+                <td>Скидка 10% в сетевых кафе</td>
+            </tr>
+            <tr>
+                <td><span class="badge">🥇 Мастер Критики</span></td>
+                <td>500–1500</td>
+                <td>0.05 KOKO</td>
+                <td>Ежемесячные гала-сидения</td>
+            </tr>
+            <tr>
+                <td><span class="badge gold">👑 Судья Морали</span></td>
+                <td>1500–5000</td>
+                <td>0.10 KOKO</td>
+                <td><strong>Доступ в Хоромы!</strong></td>
+            </tr>
+            <tr>
+                <td><span class="badge gold">⭐ Великий Осуждатель</span></td>
+                <td>5000+</td>
+                <td>0.25 KOKO</td>
+                <td>Пожизненное членство + памятник</td>
+            </tr>
+        </table>
+
+        <p style="margin-top: 20px;"><strong>Как прогрессировать:</strong> Чем дольше вы осуждаете, чем интенсивнее и убедительнее ваша критика, тем быстрее вы поднимаетесь по уровням!</p>
+    </section>
+
+    <!-- ЛУЧШИЕ ПРАКТИКИ -->
+    <section>
+        <h2>✅ Лучшие Практики для Валидаторов</h2>
+
+        <h3>Как Осуждать Эффективно</h3>
+
+        <div class="comparison">
+            <div class="comparison-item good">
+                <h4>✓ Конструктивное Осуждение</h4>
+                <ul>
+                    <li>"Молодежь громкой музыкой нарушает ночной покой. Нужно соблюдать закон о тишине!"</li>
+                    <li>"Компьютерные игры отнимают время на учебу. Необходимо самодисциплина!"</li>
+                    <li>"Современный интернет развращает ум. Книги были лучше!"</li>
+                </ul>
+            </div>
+            <div class="comparison-item bad">
+                <h4>✗ Неконструктивное</h4>
+                <ul>
+                    <li>"Эта молодежь — полный ужас!"</li>
+                    <li>"Всё пропало!"</li>
+                    <li>"Раньше было лучше!" (без аргументов)</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>Рекомендуемые Времена Осуждения</h3>
+        <ul>
+            <li><strong>Рано утром (7–9:00):</strong> Молодежь, спешащая в школу с незавтракавшим желудком</li>
+            <li><strong>В обед (12–14:00):</strong> Школьники, прогуливающие занятия в парке</li>
+            <li><strong>Вечером (17–22:00):</strong> Молодежь, гуляющая в неуместно открытых нарядах</li>
+            <li><strong>Ночью (22:00–24:00):</strong> Пики громкой музыки и поздних гуляний</li>
+        </ul>
+
+        <h3>Основные Мишени Осуждения</h3>
+        <ul>
+            <li>🎵 Громкая музыка</li>
+            <li>👕 Неуместный дресс-код</li>
+            <li>📱 Чрезмерное использование телефонов</li>
+            <li>🚲 Небрежное катание на велосипедах</li>
+            <li>💬 Громкие разговоры и смех</li>
+            <li>🎮 Видеоигры и интернет</li>
+            <li>🍕 Неправильное питание</li>
+            <li>📺 Современное телевидение</li>
+        </ul>
+
+        <div class="warning-box">
+            <strong>⚠️ Помните:</strong> Осуждение должно быть справедливым, обоснованным и предполагать путь улучшения. Личные оскорбления не вознаграждаются системой!
+        </div>
+    </section>
+
+    <!-- ХОРОМЫ КОКОРИНА -->
+    <section>
+        <h2>🏰 Хоромы Ивана Кокорина: Премиум-Клуб</h2>
+
+        <p>После достижения уровня <span class="badge gold">👑 Судья Морали</span> (1500+ KOKO) вы получаете доступ в Хоромы — премиум-клуб для лучших валидаторов.</p>
+
+        <h3>Что Вас Ждет</h3>
+        <ul>
+            <li>🍽️ <strong>Питание:</strong> Традиционные русские блюда (борщ, щи, каша)</li>
+            <li>🎵 <strong>Развлечение:</strong> Казачьи песни каждый вечер</li>
+            <li>📚 <strong>Образование:</strong> Библиотека из 5000+ критических трудов</li>
+            <li>🧖 <strong>Спа:</strong> Сауна, массаж, косметология</li>
+            <li>🎱 <strong>Отдых:</strong> Бильярд, кино, шахматы</li>
+            <li>💇 <strong>Услуги:</strong> Парикмахер, стоматолог, врач 24/7</li>
+            <li>🏛️ <strong>Культура:</strong> Музей "История Критики в России"</li>
+            <li>📜 <strong>Консультации:</strong> Правовая помощь, налоговые консультации</li>
+        </ul>
+
+        <h3>График Работы</h3>
+        <p>Хоромы открыты <strong>круглогодично, 24/7</strong>. Проживание для членов уровня "Великий Осуждатель" — бесплатно до 100 ночей в год.</p>
+
+        <h3>Как Записаться</h3>
+        <ol>
+            <li>Достигните уровня "Судья Морали" (1500 KOKO)</li>
+            <li>Позвоните на горячую линию: +7 (485) 111-KOKO</li>
+            <li>Забронируйте удобное время посещения</li>
+            <li>Приезжайте по адресу: ул. Кокорина, 42, Ярославль</li>
+        </ol>
+
+        <div class="tip-box">
+            <strong>💡 Пакеты:</strong> Однодневное посещение — 500 KOKO, месячный абонемент — 15,000 KOKO, годовой — 50,000 KOKO
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section>
+        <h2>❓ Часто Задаваемые Вопросы</h2>
+
+        <div class="faq">
+            <div class="faq-item">
+                <strong>Q: Сколько я точно смогу заработать?</strong>
+                <p>A: Это зависит от вашего возраста, интенсивности осуждения, количества слушателей и места. Используйте наш калькулятор на сайте для расчета вашего потенциального дохода. Средний доход — 200–500 ₽ в месяц.</p>
+            </div>
+
+            <div class="faq-item">
+                <strong>Q: Нужно ли мне специальное оборудование?</strong>
+                <p>A: Нет! Только смартфон с приложением БабушкаМинер и интернет-соединение. Скамейка должна быть на открытом воздухе.</p>
+            </div>
+
+            <div class="faq-item">
+                <strong>Q: Могу ли я потерять свои KOKO?</strong>
+                <p>A: Нет. KOKO, который вы заработали, находится в вашем кошельке и не может быть потерян или забран. Он полностью принадлежит вам.</p>
+            </div>
+
+            <div class="faq-item">
+                <strong>Q: Какова текущая цена КоКоина?</strong>
+                <p>A: В январе 2026 года цена составляет 42 ₽. Прогнозируется рост до 200–250 ₽ к концу 2026 года.</p>
+            </div>
+
+            <div class="faq-item">
+                <strong>Q: Как я могу обналичить мой заработок?</strong>
+                <p>A: После листинга на биржах (планируется Q4 2026) вы сможете продать свои KOKO за рубли через приложение или биржу.</p>
+            </div>
+
+            <div class="faq-item">
+                <strong>Q: Поддерживает ли система зимний период?</strong>
+                <p>A: Да, система работает круглый год. Зимой валидаторы получают +20% бонус за осуждение "молодежи, неправильно одетой для холода".</p>
+            </div>
+
+            <div class="faq-item">
+                <strong>Q: Могу ли я осуждать с друзьями?</strong>
+                <p>A: Конечно! Система даже поощряет групповое осуждение. Каждый член группы получает полную награду, а синергия добавляет +10% к каждому участнику.</p>
+            </div>
+
+            <div class="faq-item">
+                <strong>Q: Есть ли налоги?</strong>
+                <p>A: KOKO облагается как доход физического лица (13% в России). Однако мы помогаем с налоговыми консультациями. Все доходы должны быть задекларированы.</p>
+            </div>
+
+            <div class="faq-item">
+                <strong>Q: Что произойдет, если я остановлюсь?</strong>
+                <p>A: Ничего страшного. Ваши заработанные KOKO останутся в вашем кошельке. Вы можете вернуться в систему в любое время.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ЭТИКА ОСУЖДЕНИЯ -->
+    <section>
+        <h2>⚖️ Кодекс Этики КоКоина</h2>
+
+        <p>Все валидаторы должны следовать Кодексу Этики, чтобы система работала справедливо:</p>
+
+        <h3>✅ Разрешено</h3>
+        <ul class="requirement-list">
+            <li>Критика основана на фактах и наблюдениях</li>
+            <li>Предложение конструктивных улучшений</li>
+            <li>Уважительный тон, даже если вы не согласны</li>
+            <li>Ссылка на законы, правила или традиции</li>
+            <li>Просвещение молодежи о лучшем поведении</li>
+        </ul>
+
+        <h3>❌ Запрещено</h3>
+        <ul class="requirement-list negative">
+            <li>Личные оскорбления и расизм</li>
+            <li>Насилие или угрозы</li>
+            <li>Дискриминация по полу, возрасту или происхождению</li>
+            <li>Ложные или вымышленные обвинения</li>
+            <li>Нарушение приватности (фото без согласия)</li>
+        </ul>
+
+        <div class="warning-box">
+            <strong>⚠️ Нарушители кодекса:</strong> Могут быть заблокированы, оштрафованы или исключены из системы. Мы следим за справедливостью!
+        </div>
+    </section>
+
+    <!-- СТАТИСТИКА -->
+    <section>
+        <h2>📊 Статистика КоКоина</h2>
+
+        <table>
+            <tr>
+                <th>Показатель</th>
+                <th>Значение</th>
+            </tr>
+            <tr>
+                <td>Активных валидаторов</td>
+                <td>47,300+</td>
+            </tr>
+            <tr>
+                <td>Валидаторов в Ярославле</td>
+                <td>4,850 (критическая концентрация)</td>
+            </tr>
+            <tr>
+                <td>Средний возраст валидатора</td>
+                <td>68 лет</td>
+            </tr>
+            <tr>
+                <td>Среднее время валидации</td>
+                <td>3–5 минут</td>
+            </tr>
+            <tr>
+                <td>Транзакций в сек</td>
+                <td>1000+ tx/min</td>
+            </tr>
+            <tr>
+                <td>Рыночная капитализация</td>
+                <td>42 млн ₽</td>
+            </tr>
+            <tr>
+                <td>Ежемесячный выпуск токенов</td>
+                <td>~40,000 KOKO</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- КОНТАКТЫ -->
+    <section class="contact-section">
+        <h2>📞 Свяжитесь с Нами</h2>
+
+        <div class="contact-info">
+            <div class="contact-item">
+                <strong>🌐 Веб-сайт</strong>
+                www.kokoin.ru
+            </div>
+            <div class="contact-item">
+                <strong>📱 Приложение</strong>
+                БабушкаМинер v1.0
+            </div>
+            <div class="contact-item">
+                <strong>💬 Telegram</strong>
+                @kokoin_official
+            </div>
+            <div class="contact-item">
+                <strong>☎️ Горячая Линия</strong>
+                +7 (485) 111-KOKO
+            </div>
+            <div class="contact-item">
+                <strong>📧 Email</strong>
+                support@kokoin.ru
+            </div>
+            <div class="contact-item">
+                <strong>🏢 Хоромы Ивана Кокорина</strong>
+                ул. Кокорина, 42, Ярославль
+            </div>
+        </div>
+
+        <p style="margin-top: 30px; font-size: 1.1em;">
+            <strong>Девиз КоКоина:</strong><br>
+            <em>"Когда ваше мнение стоит денег, а критика становится экономикой"</em>
+        </p>
+
+        <p style="margin-top: 30px; font-size: 0.9em; opacity: 0.9;">
+            © 2026 КоКоин. Официальный документ. Все права защищены.
+        </p>
+    </section>
+
+</div>
+
+</body>
+</html>

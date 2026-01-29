@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КоКоин: Калькулятор Заработков</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .range-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #FFD700;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .result-value.koko {
+            color: #FFD700;
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+            color: #856404;
+            font-size: 0.9em;
+        }
+
+        .success {
+            background: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+            font-size: 0.9em;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #0c5aa0;
+        }
+
+        .info-box strong {
+            color: #0c5aa0;
+        }
+
+        .level-info {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 8px;
+            padding: 8px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .result-value {
+                font-size: 1.3em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🪙 КоКоин Калькулятор</h1>
+        <p>Рассчитайте ваш потенциальный заработок</p>
+    </div>
+
+    <div class="info-box">
+        <strong>💡 Информация:</strong> Используйте этот калькулятор, чтобы узнать, сколько вы можете заработать, осуждая молодежь и другие явления, требующие критического анализа.
+    </div>
+
+    <form id="calculatorForm">
+        <div class="form-group">
+            <label for="age">Ваш возраст:</label>
+            <input type="number" id="age" min="55" max="120" value="65" required>
+        </div>
+
+        <div class="form-group">
+            <label for="daysPerWeek">Дни осуждения в неделю:</label>
+            <input type="range" id="daysPerWeek" class="slider" min="1" max="7" value="5">
+            <div class="range-display">
+                <span>1 день</span>
+                <span id="daysDisplay">5 дней</span>
+                <span>7 дней</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="hoursPerDay">Часов осуждения в день:</label>
+            <input type="range" id="hoursPerDay" class="slider" min="1" max="8" value="3">
+            <div class="range-display">
+                <span>1 час</span>
+                <span id="hoursDisplay">3 часа</span>
+                <span>8 часов</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="intensity">Интенсивность критики (1-10):</label>
+            <input type="range" id="intensity" class="slider" min="1" max="10" value="6">
+            <div class="range-display">
+                <span>Спокойная</span>
+                <span id="intensityDisplay">6/10</span>
+                <span>Максимум</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="audience">Среднее количество слушателей:</label>
+            <input type="range" id="audience" class="slider" min="1" max="10" value="4">
+            <div class="range-display">
+                <span>Один</span>
+                <span id="audienceDisplay">4 человека</span>
+                <span>10+ человек</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="location">Место осуждения:</label>
+            <select id="location" required>
+                <option value="yard">Во дворе на скамейке</option>
+                <option value="entrance">У входа в подъезд</option>
+                <option value="park">В парке</option>
+                <option value="bench">На центральной скамейке</option>
+                <option value="market">На рынке</option>
+            </select>
+        </div>
+
+        <button type="button" onclick="calculateEarnings()">Рассчитать мой заработок 💰</button>
+    </form>
+
+    <div class="results" id="results">
+        <div class="result-item success">
+            <div class="result-label">Награда за одно осуждение:</div>
+            <div class="result-value koko" id="perCondemnation">0.00 KOKO</div>
+        </div>
+
+        <div class="result-item">
+            <div class="result-label">Осуждений в месяц (ориентировочно):</div>
+            <div class="result-value" id="monthlyCount">0</div>
+        </div>
+
+        <div class="result-item success">
+            <div class="result-label">Ежемесячный доход:</div>
+            <div class="result-value koko" id="monthlyKoko">0.00 KOKO</div>
+            <div style="margin-top: 8px; color: #666;">
+                ≈ <span id="monthlyRubles">0</span> ₽
+            </div>
+        </div>
+
+        <div class="result-item">
+            <div class="result-label">Ежегодный доход:</div>
+            <div class="result-value koko" id="annualKoko">0.00 KOKO</div>
+            <div style="margin-top: 8px; color: #666;">
+                ≈ <span id="annualRubles">0</span> ₽
+            </div>
+        </div>
+
+        <div class="result-item" id="levelItem">
+            <div class="result-label">Ваш прогнозируемый уровень:</div>
+            <div class="level-badge" id="levelBadge">🥉 Пенсионер Классический</div>
+            <div class="level-info" id="levelInfo"></div>
+        </div>
+
+        <div class="result-item warning" id="bonusItem" style="display: none;">
+            <strong>🎁 Бонус:</strong> <span id="bonusText"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Обновление значений слайдеров
+    document.getElementById('daysPerWeek').addEventListener('input', function() {
+        document.getElementById('daysDisplay').textContent = this.value + ' дней';
+    });
+
+    document.getElementById('hoursPerDay').addEventListener('input', function() {
+        document.getElementById('hoursDisplay').textContent = this.value + ' часов';
+    });
+
+    document.getElementById('intensity').addEventListener('input', function() {
+        document.getElementById('intensityDisplay').textContent = this.value + '/10';
+    });
+
+    document.getElementById('audience').addEventListener('input', function() {
+        document.getElementById('audienceDisplay').textContent = this.value + ' человека';
+    });
+
+    function calculateEarnings() {
+        // Получаем значения
+        const age = parseInt(document.getElementById('age').value);
+        const daysPerWeek = parseInt(document.getElementById('daysPerWeek').value);
+        const hoursPerDay = parseInt(document.getElementById('hoursPerDay').value);
+        const intensity = parseInt(document.getElementById('intensity').value);
+        const audience = parseInt(document.getElementById('audience').value);
+        const location = document.getElementById('location').value;
+
+        // Коэффициент по возрасту (чем старше, тем авторитетнее)
+        let ageMultiplier = 1.0;
+        if (age >= 75) ageMultiplier = 1.4;
+        else if (age >= 70) ageMultiplier = 1.25;
+        else if (age >= 65) ageMultiplier = 1.1;
+
+        // Коэффициент по месту
+        const locationMultipliers = {
+            'yard': 1.0,
+            'entrance': 0.95,
+            'park': 1.05,
+            'bench': 1.2,
+            'market': 1.15
+        };
+        const locationMultiplier = locationMultipliers[location];
+
+        // Коэффициент точности (accuracy)
+        const accuracyFactor = 1.0 + (intensity / 10) * 0.5;
+
+        // Минуты осуждения в месяц
+        // 40 минут за один час осуждения (отдых 20 минут на перекусы/разговоры)
+        const minutesPerDay = hoursPerDay * 40;
+        const daysPerMonth = daysPerWeek * 4.33;
+        const totalMinutesPerMonth = minutesPerDay * daysPerMonth;
+
+        // Среднее количество осуждений в минуту = 1 осуждение каждые 6 минут
+        const averageMinutesPerCondemn = 6;
+        const monthlyCondemnations = totalMinutesPerMonth / averageMinutesPerCondemn;
+
+        // Базовое вознаграждение за осуждение
+        const baseReward = 0.006; // KOKO за минуту
+
+        // Итоговое вознаграждение за одно осуждение
+        const condemnationMinutes = averageMinutesPerCondemn;
+        const perCondemnationReward = (condemnationMinutes * intensity * accuracyFactor * audience) / 47300 * ageMultiplier * locationMultiplier;
+
+        // Ежемесячные доходы
+        const monthlyKoko = perCondemnationReward * monthlyCondemnations;
+        const monthlyRubles = monthlyKoko * 42; // текущая цена 42 ₽
+
+        // Ежегодные доходы
+        const annualKoko = monthlyKoko * 12;
+        const annualRubles = monthlyRubles * 12;
+
+        // Определение уровня
+        const annualKokoTotal = annualKoko;
+        let level = '';
+        let levelBadge = '';
+        let levelInfo = '';
+
+        if (annualKokoTotal < 100) {
+            level = 'Пенсионер Классический';
+            levelBadge = '🥉 Пенсионер Классический';
+            levelInfo = '0–100 KOKO в год. Базовый рейтинг в сети.';
+        } else if (annualKokoTotal < 500) {
+            level = 'Наставник Справедливости';
+            levelBadge = '🥈 Наставник Справедливости';
+            levelInfo = '100–500 KOKO в год. Скидка 10% в сетевых кафе, консультационные гонорары.';
+        } else if (annualKokoTotal < 1500) {
+            level = 'Мастер Критики';
+            levelBadge = '🥇 Мастер Критики';
+            levelInfo = '500–1500 KOKO в год. Приглашение на ежемесячные гала-сидения, бесплатный проезд в Ярославле.';
+        } else if (annualKokoTotal < 5000) {
+            level = 'Судья Морали';
+            levelBadge = '👑 Судья Морали';
+            levelInfo = '1500–5000 KOKO в год. ДОСТУП В ХОРОМЫ ИВАНА КОКОРИНА! Премиум-услуги, спа, питание.';
+        } else {
+            level = 'Великий Осуждатель';
+            levelBadge = '⭐ Великий Осуждатель';
+            levelInfo = '5000+ KOKO в год. Пожизненное членство, памятник в центре Ярославля, ежемесячные финансовые выплаты 10% от прибыли!';
+        }
+
+        // Обновляем результаты
+        document.getElementById('perCondemnation').textContent = perCondemnationReward.toFixed(6) + ' KOKO';
+        document.getElementById('monthlyCount').textContent = Math.round(monthlyCondemnations);
+        document.getElementById('monthlyKoko').textContent = monthlyKoko.toFixed(4) + ' KOKO';
+        document.getElementById('monthlyRubles').textContent = Math.round(monthlyRubles) + ' ₽';
+        document.getElementById('annualKoko').textContent = annualKoko.toFixed(2) + ' KOKO';
+        document.getElementById('annualRubles').textContent = Math.round(annualRubles) + ' ₽';
+
+        document.getElementById('levelBadge').textContent = levelBadge;
+        document.getElementById('levelInfo').textContent = levelInfo;
+
+        // Показываем результаты
+        document.getElementById('results').classList.add('show');
+
+        // Специальные бонусы
+        const bonusItem = document.getElementById('bonusItem');
+        if (annualKokoTotal >= 1500) {
+            bonusItem.style.display = 'block';
+            if (annualKokoTotal >= 5000) {
+                document.getElementById('bonusText').textContent = 'Вы достигните уровня "Великого Осуждателя"! Пожизненный доступ, памятник и стипендии ждут вас! 🏛️';
+            } else {
+                document.getElementById('bonusText').textContent = 'Вы получите доступ в Хоромы Ивана Кокорина с сауной, библиотекой и концертами! 🏰';
+            }
+        } else {
+            bonusItem.style.display = 'none';
+        }
+
+        // Прокрутка к результатам
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Калькуляция при загрузке страницы
+    window.addEventListener('load', function() {
+        calculateEarnings();
+    });
+</script>
+
+</body>
+</html>
